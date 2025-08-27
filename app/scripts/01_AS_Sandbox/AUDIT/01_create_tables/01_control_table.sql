@@ -1,0 +1,33 @@
+-- Create AS_Sandbox.AUDIT.T_EER_CONTROL table 
+CREATE OR REPLACE TABLE AS_Sandbox.AUDIT.T_EER_CONTROL (
+    pk INTEGER AUTOINCREMENT,
+    app_instance VARCHAR(200),
+    pipeline_type VARCHAR(50),
+    pipeline_name VARCHAR(100),
+    database_name VARCHAR(100),
+    schema_name VARCHAR(100),
+    table_name VARCHAR(200),
+    object_name VARCHAR(500),
+    source_transformation VARCHAR(16777216), -- Maximum VARCHAR length in Snowflake
+    target_transformation VARCHAR(16777216),
+    source_connection VARCHAR(200),
+    target_connection VARCHAR(200),
+    target_file_system VARCHAR(200),
+    target_directory VARCHAR(400),
+    target_file_name VARCHAR(200),
+    source_credential_type VARCHAR(200),
+    source_credential_detail VARCHAR(200),
+    target_credential_type VARCHAR(200),
+    target_credential_detail VARCHAR(200),
+    is_active int, 
+    RecordCount INT,
+    created_date TIMESTAMP,
+    updated_date TIMESTAMP,
+    created_by VARCHAR(128) DEFAULT CURRENT_USER(),
+    updated_by VARCHAR(128) DEFAULT CURRENT_USER(),
+    from_date TIMESTAMP,
+    to_date TIMESTAMP,
+    Processing_Step INT,
+    MD5 VARCHAR(50),
+    Proc_Name VARCHAR(200)
+);

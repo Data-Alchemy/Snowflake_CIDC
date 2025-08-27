@@ -1,0 +1,21 @@
+{
+    "dev": {
+      "DB_HOST": "dev-db.example.com",
+      "DB_USER": "dev_user",
+      "DB_PASS": "dev_pass",
+      "API_ENDPOINT": "https://dev-api.example.com"
+    },
+    "test": {
+      "DB_HOST": "test-db.example.com",
+      "DB_USER": "test_user",
+      "DB_PASS": "test_pass",
+      "API_ENDPOINT": "https://test-api.example.com"
+    },
+    "prod": {
+      "DB_HOST": "prod-db.example.com",
+      "DB_USER": "prod_user",
+      "DB_PASS": "prod_pass",
+      "API_ENDPOINT": "https://api.example.com"
+    }
+  }
+  

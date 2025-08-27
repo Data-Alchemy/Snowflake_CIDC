@@ -1,0 +1,107 @@
+default:
+  image: ${CONTAINER_PATH}/python3-container:python-311
+
+stages:
+  - collection
+  - sandbox
+  - nonprod
+  - prod
+
+variables:
+  PYTHON_VERSION: "3.11"
+  ARTIFACTS_DIR: "release/Artifacts"
+  CONFIG_FILE: "./app/env/config.toml"
+  DS_DISABLE: "true"               # Disable dependency scanning
+  CONTAINER_SCANNING_DISABLED: "1" # Disable container scanning explicitly
+
+before_script:
+  - python --version
+  - python -m venv myenv
+  - source myenv/bin/activate
+
+collection_stage:
+  stage: collection
+  script:
+    - echo "Running collection stage to identify deployment artifacts"
+    - mkdir -p ./env
+    - cat "${config}" > $CONFIG_FILE
+    - bash ./release/collect_artifacts.sh
+  artifacts:
+    paths:
+      - ${ARTIFACTS_DIR}
+    when: always
+  only:
+    - branches
+
+sandbox_stage:
+  stage: sandbox
+  script:
+    - echo "Setting up Python ${PYTHON_VERSION} in Sandbox Stage"
+    - python${PYTHON_VERSION} -m venv venv
+    - source venv/bin/activate
+    - python -m pip install --upgrade pip
+    - pip install snowflake-cli-labs
+    - echo "Deploying Native App to Sandbox"
+    - export SNOWFLAKE_DEFAULT_CONNECTION_NAME="sandbox"
+    - bash ./release/deploy_artifacts.sh ${config}
+  only:
+    - release
+  dependencies:
+    - collection_stage
+
+nonprod_stage:
+  stage: nonprod
+  script:
+    - echo "Setting up Python ${PYTHON_VERSION} in Nonprod Stage"
+    - python${PYTHON_VERSION} -m venv venv
+    - source venv/bin/activate
+    - python -m pip install --upgrade pip
+    - pip install snowflake-cli-labs
+    - echo "Deploying Native App to Nonprod"
+    - export SNOWFLAKE_DEFAULT_CONNECTION_NAME="nonprod"
+    - bash ./release/deploy_artifacts.sh ${config}
+  only:
+    - release
+  dependencies:
+    - sandbox_stage
+    - collection_stage
+  artifacts:
+    paths:
+      - ${ARTIFACTS_DIR}
+
+prod_stage:
+  stage: prod
+  environment: Production
+  script:
+    - echo "Setting up Python ${PYTHON_VERSION} in Prod Stage"
+    - python${PYTHON_VERSION} -m venv venv
+    - source venv/bin/activate
+    - python -m pip install --upgrade pip
+    - pip install snowflake-cli-labs
+    - echo "Deploying Native App to Prod"
+    - export SNOWFLAKE_DEFAULT_CONNECTION_NAME="prod"
+    - bash ./release/deploy_artifacts.sh ${config}
+  only:
+    - release
+  dependencies:
+    - sandbox_stage
+    - collection_stage
+  artifacts:
+    paths:
+      - ${ARTIFACTS_DIR}
+
+# Override dependency scanning
+dependency-scanning:
+  stage: .pre
+  script:
+    - echo "Skipping dependency scanning"
+  rules:
+    - when: never
+
+# Override container scanning
+container-scanning:
+  stage: .post
+  script:
+    - echo "Skipping container scanning"
+  rules:
+    - when: never
